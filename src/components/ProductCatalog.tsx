@@ -3,7 +3,7 @@
 import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { products, subCategories, type ProductCategory } from "@/src/data/products";
+import { products, type ProductCategory } from "@/src/data/products";
 import ProductCard from "@/src/components/ProductCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,22 @@ const tabs: { value: Tab; label: string }[] = [
   { value: "medicinal", label: "Forest & Medicinal" },
   { value: "food", label: "Food Crops" },
 ];
+
+const SUB_CATEGORIES: Record<ProductCategory, { value: string; label: string }[]> = {
+  medicinal: [
+    { value: "raw-herbs", label: "Raw Herbs" },
+    { value: "roots-bark", label: "Roots & Bark" },
+    { value: "seeds-fruits", label: "Seeds & Fruits" },
+    { value: "resins-powders", label: "Resins & Powders" },
+  ],
+  food: [
+    { value: "millets-grains", label: "Millets & Grains" },
+    { value: "pulses-legumes", label: "Pulses & Legumes" },
+    { value: "fruits-nuts", label: "Fruits & Nuts" },
+    { value: "leafy-greens", label: "Leafy Greens" },
+    { value: "tubers-wild-foods", label: "Tubers & Wild Foods" },
+  ],
+};
 
 export default function ProductCatalog() {
   const searchParams = useSearchParams();
@@ -36,9 +52,14 @@ export default function ProductCatalog() {
   }, [searchParams]);
 
   const visibleSubCategories = useMemo(() => {
-    if (tab === "all") return [...subCategories.medicinal, ...subCategories.food];
-    return subCategories[tab];
+    if (tab === "all") return [...SUB_CATEGORIES.medicinal, ...SUB_CATEGORIES.food];
+    return SUB_CATEGORIES[tab];
   }, [tab]);
+
+  const activeSubLabel = useMemo(() => {
+    if (sub === "all") return "";
+    return visibleSubCategories.find((item) => item.value === sub)?.label || sub;
+  }, [sub, visibleSubCategories]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -49,9 +70,11 @@ export default function ProductCatalog() {
         q &&
         !(
           p.name.toLowerCase().includes(q) ||
+          p.nameRomanized.toLowerCase().includes(q) ||
+          p.nameEnglish.toLowerCase().includes(q) ||
           p.botanicalName.toLowerCase().includes(q) ||
-          p.englishName?.toLowerCase().includes(q) ||
           p.subCategory.toLowerCase().includes(q) ||
+          p.uses.toLowerCase().includes(q) ||
           p.shortDescription.toLowerCase().includes(q)
         )
       )
@@ -136,15 +159,15 @@ export default function ProductCatalog() {
           </button>
           {visibleSubCategories.map((s) => (
             <button
-              key={s}
-              onClick={() => setSub(s === sub ? "all" : s)}
+              key={s.value}
+              onClick={() => setSub(s.value === sub ? "all" : s.value)}
               className={`shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition ${
-                sub === s
+                sub === s.value
                   ? "border-forest-700 bg-forest-700 text-cream-50"
                   : "border-forest-100 bg-card text-forest-800 hover:bg-forest-50"
               }`}
             >
-              {s}
+              {s.label}
             </button>
           ))}
         </div>
@@ -153,7 +176,7 @@ export default function ProductCatalog() {
       {/* Result count */}
       <p className="mb-6 text-sm text-muted-foreground" role="status">
         Showing <strong>{filtered.length}</strong> of {products.length} products
-        {sub !== "all" && <> in “{sub}”</>}
+        {sub !== "all" && <> in “{activeSubLabel}”</>}
         {query && <> for “{query}”</>}
       </p>
 
