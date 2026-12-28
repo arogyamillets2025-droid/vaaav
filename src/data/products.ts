@@ -29,6 +29,7 @@ export interface Product {
   priceUSD: number;
   imageUrl: string;
   inStock: boolean;
+  featured?: boolean;
   safetyNote?: string;
   origin: string;
   seo: {
@@ -90,6 +91,7 @@ function toProduct(r: RawRow): Product {
     priceUSD,
     imageUrl: `/images/products/${slug}.webp`,
     inStock: true,
+    featured: ["MED-001", "MED-002", "MED-010", "FOOD-004", "FOOD-037", "FOOD-099"].includes(id),
     origin,
     ...(safetyNote ? { safetyNote } : {}),
     seo: {
@@ -313,4 +315,26 @@ export function getProductBySlug(slug: string): Product | undefined {
 
 export function getProductsByCategory(category: ProductCategory): Product[] {
   return products.filter((p) => p.category === category);
+}
+export const subCategories = {
+  medicinal: [
+    { value: "raw-herbs", label: "Raw Herbs" },
+    { value: "roots-bark", label: "Roots & Bark" },
+    { value: "seeds-fruits", label: "Seeds & Fruits" },
+    { value: "resins-powders", label: "Resins & Powders" },
+  ],
+  food: [
+    { value: "millets-grains", label: "Millets & Grains" },
+    { value: "pulses-legumes", label: "Pulses & Legumes" },
+    { value: "fruits-nuts", label: "Fruits & Nuts" },
+    { value: "leafy-greens", label: "Leafy Greens" },
+    { value: "tubers-wild-foods", label: "Tubers & Wild Foods" },
+  ],
+};
+
+export function formatPrice(amount: number, currency: "INR" | "USD" = "INR"): string {
+  if (amount === 0) return "Inquiry Only";
+  return currency === "INR"
+    ? `₹${amount.toLocaleString("en-IN")}`
+    : `$${amount.toFixed(2)}`;
 }
