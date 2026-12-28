@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 33% 98%;
+    --foreground: 150 30% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 150 30% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 150 30% 12%;
+    --primary: 150 45% 20%;
+    --primary-foreground: 44 50% 96%;
+    --secondary: 40 33% 92%;
+    --secondary-foreground: 150 30% 14%;
+    --muted: 40 25% 92%;
+    --muted-foreground: 150 12% 38%;
+    --accent: 33 60% 55%;
+    --accent-foreground: 150 30% 10%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 98%;
+    --success: 150 55% 32%;
+    --warning: 38 90% 50%;
+    --error: 0 72% 48%;
+    --border: 40 20% 86%;
+    --input: 40 20% 86%;
+    --ring: 150 45% 25%;
+    --radius: 0.75rem;
+
+    /* Brand ramps */
+    --forest-900: 148 55% 8%;
+    --forest-800: 148 50% 12%;
+    --forest-700: 150 45% 18%;
+    --forest-600: 150 42% 25%;
+    --forest-500: 150 38% 34%;
+    --forest-300: 148 25% 60%;
+    --forest-100: 145 25% 88%;
+    --forest-50: 140 30% 95%;
+    --cream-50: 44 60% 98%;
+    --cream-100: 43 50% 95%;
+    --cream-200: 42 40% 89%;
+    --cream-300: 40 32% 80%;
+    --earth-500: 28 55% 48%;
+    --earth-600: 26 55% 40%;
+    --earth-700: 24 55% 30%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+    line-height: 1.2;
+  }
+  h1 { @apply text-4xl md:text-5xl font-bold; }
+  h2 { @apply text-3xl md:text-4xl font-semibold; }
+  h3 { @apply text-xl md:text-2xl font-semibold; }
+}
+
+@layer components {
+  .container-wide {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .badge-trust {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-forest-100 bg-cream-100 px-3 py-1 text-xs font-medium text-forest-800;
+  }
+}
+
+/* Subtle entrance animation */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up {
+  animation: fade-up 0.6s ease-out both;
+}
+.animate-fade-up-delay-1 { animation-delay: 0.1s; }
+.animate-fade-up-delay-2 { animation-delay: 0.2s; }
+.animate-fade-up-delay-3 { animation-delay: 0.3s; }
