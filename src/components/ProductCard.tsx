@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { PackageCheck, ShieldAlert } from "lucide-react";
 import type { Product } from "@/src/data/products";
-import { formatPrice } from "@/src/data/products";
 
 interface Props {
   product: Product;
@@ -10,6 +9,18 @@ interface Props {
 }
 
 export default function ProductCard({ product, currency }: Props) {
+  const isRestricted = Boolean(product.safetyNote);
+  const price = currency === "INR" ? product.priceINR : product.priceUSD;
+  const formattedPrice =
+    price === 0
+      ? "Inquiry Only"
+      : currency === "INR"
+      ? `₹${price.toLocaleString("en-IN")}`
+      : `$${price.toFixed(2)}`;
+
+  const imageAlt = `${product.name}${product.botanicalName ? ` - ${product.botanicalName}` : ""}`;
+  const subCategoryLabel = product.subCategory.replace(/-/g, " ");
+
   return (
     <Link
       href={`/products/${product.slug}`}
@@ -18,7 +29,7 @@ export default function ProductCard({ product, currency }: Props) {
       <div className="relative aspect-[4/3] overflow-hidden bg-cream-100">
         <Image
           src={product.imageUrl}
-          alt={product.imageAlt}
+          alt={imageAlt}
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -31,7 +42,7 @@ export default function ProductCard({ product, currency }: Props) {
             Out of stock
           </span>
         )}
-        {product.restricted && product.inStock && (
+        {isRestricted && product.inStock && (
           <span className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-1 text-[11px] font-semibold text-amber-950">
             <ShieldAlert className="h-3 w-3" aria-hidden /> Inquiry Only
           </span>
@@ -40,13 +51,13 @@ export default function ProductCard({ product, currency }: Props) {
 
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-earth-600">
-          {product.subCategory}
+          {subCategoryLabel}
         </p>
         <h3 className="mt-1.5 font-display text-lg font-semibold text-forest-800 group-hover:text-forest-600">
           {product.name}
         </h3>
-        {product.englishName && (
-          <p className="text-xs text-muted-foreground">{product.englishName}</p>
+        {product.nameEnglish && (
+          <p className="text-xs text-muted-foreground">{product.nameEnglish}</p>
         )}
         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
           {product.shortDescription}
@@ -55,13 +66,13 @@ export default function ProductCard({ product, currency }: Props) {
         <div className="mt-auto flex items-end justify-between pt-4">
           <div>
             <p className="font-display text-xl font-bold text-forest-800">
-              {formatPrice(product, currency)}
+              {formattedPrice}
             </p>
             <p className="text-xs text-muted-foreground">
               {currency === "INR" ? "incl. GST" : "FOB India"} · {product.packSize.split(";")[0].trim()}
             </p>
           </div>
-          {product.restricted ? (
+          {isRestricted ? (
             <span className="text-xs font-semibold text-amber-700">Inquiry only</span>
           ) : (
             product.inStock && (
